@@ -7,21 +7,18 @@ demande par « ♪ Générer l'audio », puis écoutable dans l'application.
 
 ## Lancer l'application
 
-**Option 1 — double-clic** (recommandé) :
-
-```
-D:\IA\projets\musique\partition-audio\Lancer Partition Studio.bat
-```
+**Option 1 — double-clic** (recommandé) : ouvrez `Lancer Partition Studio.bat`
+à la racine du projet (le dossier où vous avez extrait ou cloné le dépôt).
 
 **Option 2 — ligne de commande** :
 
 ```powershell
-cd D:\IA\projets\musique\partition-audio
+cd partition-audio   # dossier du projet
 python -m app.studio
 ```
 
 Prérequis : Python 3.10+ avec `numpy` et `Pillow` ; `pip install pymupdf`
-pour les PDF. (Déjà installés sur ce poste.)
+pour les PDF.
 
 ## Scanner directement depuis l'application
 

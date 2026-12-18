@@ -1045,7 +1045,7 @@ def recognize(ink: np.ndarray, staves: list[Staff], clef: str = "treble",
     # serrées (4,9-11,5 écarts) que les écarts internes d'un grand staff :
     # la garde évite de fusionner deux systèmes voisins.
     has_bass = any(c == "bass" for c in clefs)
-    # Pages SANS clé de fa (scan « A la claire fontaine » : 4 systèmes de
+    # Pages SANS clé de fa (scan mono-clé : 4 systèmes de
     # 2 portées, toutes en clé de sol) : les écarts internes d'un VRAI
     # système à 2 portées (accolade) sont ~5 écarts ; les paires non
     # accolées (fin d'un morceau précédent) sont plus lâches (~7,3) ; les
