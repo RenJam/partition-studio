@@ -1,0 +1,266 @@
+[
+  {
+    "label": "good_king_wenceslas",
+    "engine_notes": 53,
+    "ref_notes": 100,
+    "align_index": {
+      "n": 53,
+      "exact": 13,
+      "exact_pct": 24.5,
+      "±1_pct": 26.4,
+      "±2_pct": 22.6
+    },
+    "lcs": {
+      "longueur": 57,
+      "pct_ref": 57.0
+    },
+    "durees_ok_pct": 46.2,
+    "portee_engine": [
+      62,
+      76
+    ],
+    "portee_ref": [
+      57,
+      76
+    ],
+    "statut": "MÉDIocre",
+    "portees_detectees": 6,
+    "secondes": 5.0
+  },
+  {
+    "label": "swallows",
+    "engine_notes": 91,
+    "ref_notes": 78,
+    "align_index": {
+      "n": 60,
+      "exact": 8,
+      "exact_pct": 13.3,
+      "±1_pct": 20.0,
+      "±2_pct": 10.0
+    },
+    "lcs": {
+      "longueur": 56,
+      "pct_ref": 71.8
+    },
+    "durees_ok_pct": 0.0,
+    "portee_engine": [
+      60,
+      83
+    ],
+    "portee_ref": [
+      57,
+      74
+    ],
+    "statut": "MÉDIocre",
+    "portees_detectees": 12,
+    "secondes": 5.2
+  },
+  {
+    "label": "home_sweet_home",
+    "engine_notes": 83,
+    "ref_notes": 75,
+    "align_index": {
+      "n": 60,
+      "exact": 7,
+      "exact_pct": 11.7,
+      "±1_pct": 21.7,
+      "±2_pct": 13.3
+    },
+    "lcs": {
+      "longueur": 52,
+      "pct_ref": 69.3
+    },
+    "durees_ok_pct": 14.3,
+    "portee_engine": [
+      65,
+      84
+    ],
+    "portee_ref": [
+      65,
+      77
+    ],
+    "statut": "MÉDIocre",
+    "portees_detectees": 9,
+    "secondes": 10.1
+  },
+  {
+    "label": "sally",
+    "engine_notes": 67,
+    "ref_notes": 68,
+    "align_index": {
+      "n": 60,
+      "exact": 7,
+      "exact_pct": 11.7,
+      "±1_pct": 16.7,
+      "±2_pct": 10.0
+    },
+    "lcs": {
+      "longueur": 42,
+      "pct_ref": 61.8
+    },
+    "durees_ok_pct": 57.1,
+    "portee_engine": [
+      60,
+      84
+    ],
+    "portee_ref": [
+      60,
+      75
+    ],
+    "statut": "MÉDIocre",
+    "portees_detectees": 9,
+    "secondes": 4.9
+  },
+  {
+    "label": "old_songs",
+    "engine_notes": 77,
+    "ref_notes": 69,
+    "align_index": {
+      "n": 60,
+      "exact": 6,
+      "exact_pct": 10.0,
+      "±1_pct": 20.0,
+      "±2_pct": 21.7
+    },
+    "lcs": {
+      "longueur": 47,
+      "pct_ref": 68.1
+    },
+    "durees_ok_pct": 66.7,
+    "portee_engine": [
+      62,
+      85
+    ],
+    "portee_ref": [
+      62,
+      78
+    ],
+    "statut": "MÉDIocre",
+    "portees_detectees": 12,
+    "secondes": 5.3
+  },
+  {
+    "label": "alice",
+    "engine_notes": 179,
+    "ref_notes": 124,
+    "align_index": {
+      "n": 60,
+      "exact": 12,
+      "exact_pct": 20.0,
+      "±1_pct": 30.0,
+      "±2_pct": 10.0
+    },
+    "lcs": {
+      "longueur": 67,
+      "pct_ref": 55.8
+    },
+    "durees_ok_pct": 41.7,
+    "portee_engine": [
+      60,
+      84
+    ],
+    "portee_ref": [
+      62,
+      77
+    ],
+    "statut": "MÉDIocre",
+    "portees_detectees": 11,
+    "secondes": 10.6
+  },
+  {
+    "label": "ellens_song",
+    "engine_notes": 60,
+    "ref_notes": 55,
+    "align_index": {
+      "n": 55,
+      "exact": 6,
+      "exact_pct": 10.9,
+      "±1_pct": 27.3,
+      "±2_pct": 21.8
+    },
+    "lcs": {
+      "longueur": 42,
+      "pct_ref": 76.4
+    },
+    "durees_ok_pct": 50.0,
+    "portee_engine": [
+      60,
+      72
+    ],
+    "portee_ref": [
+      53,
+      67
+    ],
+    "statut": "MÉDIocre",
+    "portees_detectees": 3,
+    "secondes": 4.8
+  },
+  {
+    "label": "blue_alsatian",
+    "engine_notes": 141,
+    "ref_notes": 100,
+    "align_index": {
+      "n": 60,
+      "exact": 7,
+      "exact_pct": 11.7,
+      "±1_pct": 15.0,
+      "±2_pct": 10.0
+    },
+    "lcs": {
+      "longueur": 78,
+      "pct_ref": 78.0
+    },
+    "durees_ok_pct": 42.9,
+    "portee_engine": [
+      61,
+      85
+    ],
+    "portee_ref": [
+      62,
+      78
+    ],
+    "statut": "MÉDIocre",
+    "portees_detectees": 12,
+    "secondes": 10.1
+  },
+  {
+    "label": "a_la_claire_fontaine (scan)",
+    "engine_notes": 86,
+    "ref_notes": 54,
+    "align_index": {
+      "n": 54,
+      "exact": 5,
+      "exact_pct": 9.3,
+      "±1_pct": 20.4,
+      "±2_pct": 7.4
+    },
+    "lcs": {
+      "longueur": 33,
+      "pct_ref": 61.1
+    },
+    "durees_ok_pct": 20.0,
+    "portee_engine": [
+      62,
+      81
+    ],
+    "portee_ref": [
+      65,
+      72
+    ],
+    "motif": {
+      "cible": [
+        65,
+        65,
+        69,
+        69,
+        67,
+        69,
+        67
+      ],
+      "trouve": false
+    },
+    "statut": "MÉDIocre",
+    "portees_detectees": 8,
+    "secondes": 17.9
+  }
+]

@@ -1,0 +1,34 @@
+# Outils volumineux installés séparément (FluidSynth + banques de sons)
+tools/
+
+# Dossiers de travail locaux et artefacts de diagnostic
+tests/debug/
+base_connaissance/
+scans/
+
+# Captures / scans personnels à la racine
+Numérisation_*.jpg
+violon_trois.jpg
+a_la_claire_fontaine.pdf
+
+# Images d'exemple trop lourdes pour le dépôt
+examples/scan_page1.png
+examples/scan_preview.png
+
+# Notes de session internes
+REPRISE_SESSION.md
+RESUME_SESSION.md
+
+# Caches Python
+__pycache__/
+*.pyc
+*.bak
+*.bak-*
+
+# Fichiers générés par l'application
+*.wav
+*.mid
+*.musicxml
+*.mxl
+*.omr
+*_debug.png

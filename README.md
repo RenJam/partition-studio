@@ -1,0 +1,186 @@
+# Partition Studio — partition → audio (OMR)
+
+Application bureau qui lit une **photo, un scan ou un PDF de partition**, en
+extrait les notes et le rythme ( Reconnaissance Optique de Partition, OMR ),
+puis génère une **écoute audio (WAV)**, un **MIDI** et un **MusicXML**
+réutilisable dans MuseScore, Logic, etc.
+
+Interface en français (Tkinter), pensée pour les musiciens non informaticiens :
+on charge l'image, on lance la reconnaissance manuellement, on écoute, on exporte.
+
+## Préambule — développement assisté par IA
+
+Ce projet a été développé **avec l'assistance d'un agent IA**, sur une machine
+équipée d'un **GPU Nvidia RTX 4080 Super**, de **128 Go de RAM** et d'un
+**SSD NVMe**, dans l'environnement **Strata**. Le code, les correctifs et la
+documentation ont été produits en collaboration homme/IA ; les choix musicaux,
+les recadrages et les validations artistiques viennent de l'auteur humain.
+
+## Installation
+
+1. Installer **Python 3.10 ou plus récent** (https://www.python.org —
+   cocher « Add Python to PATH »).
+2. À la racine du projet :
+
+   ```powershell
+   pip install -r requirements.txt
+   ```
+
+   Le pipeline de base ne nécessite que **numpy** et **Pillow**.
+   Les autres paquets sont optionnels (voir plus bas).
+3. Lancer l'application : double-clic sur **`Lancer Partition Studio.bat`**,
+   ou `python -m app.studio`.
+
+### Dépendances optionnelles
+
+| Dépendance | Usage | Licence |
+|---|---|---|
+| **PyMuPDF** (`pip install pymupdf`) | ouvrir des entrées **PDF** | **AGPL-3.0** |
+| **FluidSynth** | rendu audio par **SoundFont** (timbre échantillonné, plus riche que le synthétiseur interne) | **LGPL-2.1** |
+| **Audiveris** | moteur OMR externe pour les **scans bruités / photos** | **AGPL-3.0** |
+| scipy / opencv-python-headless | améliorent la détection (alternatives intégrées sinon) | BSD |
+| pywin32 | bouton « Scanner… » (acquisition WIA depuis un scanner) | PSF |
+
+Ces composants restent **optionnels** : sans eux, l'application fonctionne
+avec le synthétiseur interne et le moteur OMR intégré, et retombe
+automatiquement sur eux s'ils sont présents.
+
+#### Installer FluidSynth (timbre SoundFont)
+
+1. Télécharger le build officiel Windows x64 (v2.6.x) depuis
+   https://github.com/FluidSynth/fluidsynth/releases.
+2. Décompresser dans `tools/fluidsynth/` (ou indiquer l'exécutable via la
+   variable d'environnement `FLUIDSYNTH_EXE`).
+3. Placer une banque de sons `.sf2` dans `tools/soundfonts/`
+   (par défaut **GeneralUser GS** de S. Christian Collins, licence libre —
+   voir le fichier license fourni avec la banque), ou indiquer un autre
+   fichier via `PARTITION_STUDIO_SOUNDFONT`.
+
+Si l'exécutable ou la banque est introuvable, l'app utilise le synthétiseur
+additif interne (`app/synth.py`) sans rien signaler d'alarmant.
+
+#### Installer Audiveris (scans difficiles)
+
+Audiveris est un moteur OMR complet (Java). Installation « portable » :
+
+1. Télécharger Audiveris (build Windows avec JRE embarqué) depuis
+   https://audiveris.github.io/.
+2. Décompresser dans un dossier contenant `runtime/` (JRE) et `app/` (jars).
+3. Indiquer ce dossier par la variable d'environnement `AUDIVERIS_HOME`,
+   ou le laisser dans `tests/debug/audiveris_console/SourceDir/Audiveris`
+   (détecté automatiquement).
+
+Dans l'app, choisir **Moteur : Audiveris**. Si Audiveris échoue ou ne produit
+aucun résultat, l'app **replie automatiquement** sur le moteur interne et le
+signale dans le journal — le flux de travail n'est jamais bloqué.
+
+## Utilisation
+
+### Application « Partition Studio » (recommandée)
+
+1. **« Ouvrir une partition… »** (image jpg/png/bmp/tiff ou PDF) ou
+   **« Scanner… »** (scanner WIA).
+2. **« Détecter les portées »** : la détection **n'est jamais automatique**
+   après le chargement — c'est volontaire, pour garder la main sur le flux.
+3. Cocher les portées à conserver (ou cliquer une portée / son accolade dans
+   l'aperçu pour l'exclure). Option **« Recadrage à la souris »** pour
+   découper un système avant reconnaissance — recommandé sur les pages denses.
+4. **« ▶ Reconnaître »** : notes, durées, clés et systèmes détectés.
+5. **« ♪ Générer l'audio »** puis **« ▶ Écouter »** ; le **tempo** se modifie à
+   chaud (le WAV est régénéré sans relancer la reconnaissance).
+6. Onglet **« Instruments »** : choisir l'instrument General MIDI de chaque
+   voix (Haut / Bas).
+7. Export **WAV / MIDI / MusicXML** vers le dossier de son choix.
+
+Guide complet pas à pas : `GUIDE_UTILISATION.md`.
+
+### Ligne de commande
+
+```powershell
+python -m app.cli ma_partition.jpg -o sortie
+python -m app.cli ma_partition.pdf -o sortie --staves 3-8
+python -m app.cli --demo -o demo        # démo sans image
+```
+
+`--staves 3-8` limite le traitement aux portées n° 3 à 8 (comptées à partir
+de 1). Génère `sortie.wav`, `sortie.mid`, `sortie.musicxml` et un aperçu
+`sortie_debug.png` des éléments détectés.
+
+## Captures d'écran
+
+Les captures sont stockées dans `docs/screenshots/` :
+
+![Recadrage : sélection de la zone au souris](docs/screenshots/04-recadrage-zone-selection.png)
+_Recadrage à la souris : on entoure le système à conserver avant reconnaissance._
+
+![Recadrage : zone validée](docs/screenshots/05-recadrage-zone-validee.png)
+_Le recadrage validé : seule la zone entourée est envoyée au moteur OMR._
+
+<!-- Captures à venir :
+![Fenêtre principale](docs/screenshots/01_fenetre_principale.png)
+![Sélection des portées](docs/screenshots/02_selection_portees.png)
+![Résultat de la reconnaissance](docs/screenshots/03_resultat.png)
+![Piano roll et export](docs/screenshots/06_piano_roll.png)
+-->
+
+## Comment l'application lit une partition
+
+1. **Prétraitement** : ouverture image, niveau de gris, binarisation (Otsu),
+   nettoyage du bruit.
+2. **Portées** : détection des lignes de portée par longues runs horizontales
+   (le texte des noms d'instruments ne perturbe plus le repérage), regroupement
+   en systèmes, détection des accolades.
+3. **Clés** : clé de sol ou de fa détectée par la position des points autour
+   de la ligne de fa.
+4. **Notes** : têtes de notes (position verticale = hauteur), queues et
+   drapeaux (durée), points d'augmentation.
+5. **Lièges (barres reliant les croches)** : quand plusieurs croches sont
+   reliées par un petit trait, l'application ne devine pas chaque note une par
+   une — elle reconnaît **le groupe entier d'un coup**, puis répartit la
+   durée du groupe entre les notes. Le trait donne la réponse directement,
+   c'est donc plus fiable que la lecture note par note.
+6. **Score → audio** : construction d'un objet `Score` (une voix par portée,
+   synchronisées sur la même grille de temps), export MIDI (une voix par
+   canal), MusicXML multi-voix, puis rendu WAV par synthétiseur interne ou
+   FluidSynth.
+
+## Structure du projet
+
+```
+partition-audio/
+├── app/
+│   ├── studio.py        # application complète (tkinter)
+│   ├── cli.py           # point d'entrée CLI
+│   ├── preprocess.py    # image → image binaire propre
+│   ├── scan.py          # acquisition scanner (WIA)
+│   ├── staff.py         # détection des portées et systèmes
+│   ├── omr.py           # détection notes/rythme → Score
+│   ├── score.py         # modèle Score, export MIDI
+│   ├── musicxml_io.py   # lecture/écriture MusicXML multi-voix
+│   ├── synth.py         # synthétiseur additif interne → WAV
+│   ├── soundfont.py     # rendu FluidSynth → WAV
+│   └── audiveris.py     # pont vers le moteur OMR Audiveris
+├── tests/
+│   └── harness.py       # harnais de mesure contre un corpus local
+├── examples/            # image d'exemple
+├── docs/                # documentation et captures d'écran
+├── Lancer Partition Studio.bat
+├── GUIDE_UTILISATION.md
+├── requirements.txt
+└── README.md
+```
+
+Le corpus de vérité terrain (`base_connaissance/`) et les dossiers
+`tools/`, `tests/debug/`, `scans/` ne sont pas versionnés (volumineux ou
+données personnelles) ; voir `.gitignore`.
+
+## Limites connues
+
+- Optimisé pour les portées simples à doubles (mélodie + accompagnement) ;
+  les partitions à plusieurs voix par portée ou très complexes gagnent à
+  passer par Audiveris ou un outil complet type MuseScore.
+- Sur les pages très denses (beaucoup de portées), la détection automatique
+  peut rater des lignes : le **recadrage à la souris** système par système
+  donne alors de bien meilleurs résultats.
+- La reconnaissance des durées s'appuie sur la forme des têtes, drapeaux et
+  lièges ; les partitions manuscrites restent hors périmètre.

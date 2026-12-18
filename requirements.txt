@@ -1,0 +1,7 @@
+numpy>=1.26
+Pillow>=10.0
+# Optionnels :
+# pywin32            (nécessaire pour le module de scan WIA — bouton « Scanner… »)
+# pymupdf            (nécessaire pour les entrées PDF — licence AGPL-3.0)
+# scipy>=1.11        (améliorent la détection, le pipeline a des alternatives intégrées)
+# opencv-python-headless>=4.8
