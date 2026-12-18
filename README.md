@@ -164,7 +164,6 @@ partition-audio/
 │   └── audiveris.py     # pont vers le moteur OMR Audiveris
 ├── tests/
 │   └── harness.py       # harnais de mesure contre un corpus local
-├── examples/            # image d'exemple
 ├── docs/                # documentation et captures d'écran
 ├── Lancer Partition Studio.bat
 ├── GUIDE_UTILISATION.md
