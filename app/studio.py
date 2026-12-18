@@ -432,7 +432,7 @@ class StudioApp(tk.Tk):
         ttk.Button(header, text="Ouvrir une partition…",
                    command=self._browse).pack(side="right", padx=(0, 8))
 
-        # --- barre document : pages, tempo, moteur, timbre
+        # --- barre document : pages, moteur, timbre
         top = ttk.Frame(self, padding=(10, 8, 10, 2))
         top.pack(fill="x")
         self.page_btn_prev = ttk.Button(top, text="◀", width=3,
@@ -448,10 +448,6 @@ class StudioApp(tk.Tk):
         self.page_btn_next.pack(side="left", padx=(2, 14))
         ttk.Checkbutton(top, text="Toutes les pages",
                         variable=self.all_pages).pack(side="left", padx=(0, 14))
-        ttk.Label(top, text="Tempo (BPM) :").pack(side="left")
-        ttk.Spinbox(top, from_=40, to=220, textvariable=self.bpm,
-                    width=5).pack(side="left", padx=(4, 14))
-        self.bpm.trace_add("write", self._on_tempo_change)
         ttk.Label(top, text="Moteur :").pack(side="left")
         ttk.Combobox(top, textvariable=self.engine, state="readonly",
                      values=["Interne", "Audiveris"], width=10).pack(
@@ -564,6 +560,21 @@ class StudioApp(tk.Tk):
         self.btn_play.pack(side="left", padx=6)
         ttk.Button(play, text="Dossier d'export",
                    command=self._open_export_dir).pack(side="left", padx=2)
+        # tempo : réglage d'écoute, regroupé ici avec l'instrument et la
+        # génération audio (il était auparavant dans la barre du haut)
+        tempo_f = ttk.LabelFrame(tab_ins, text="Tempo")
+        tempo_f.pack(fill="x", padx=6, pady=6)
+        row_t = ttk.Frame(tempo_f)
+        row_t.pack(fill="x", padx=4, pady=(2, 0))
+        ttk.Label(row_t, text="Vitesse :").pack(side="left")
+        ttk.Spinbox(row_t, from_=40, to=220, textvariable=self.bpm,
+                    width=6).pack(side="left", padx=4)
+        ttk.Label(row_t, text="BPM").pack(side="left")
+        self.bpm.trace_add("write", self._on_tempo_change)
+        ttk.Label(tempo_f, style="Hint.TLabel",
+                  text="Le tempo est écrit dans le MIDI ; après changement, "
+                       "« Générer l'audio » produit le nouveau WAV.").pack(
+                           anchor="w", padx=4, pady=(0, 2))
         inst = ttk.LabelFrame(tab_ins, text="Instrument (écoute rapide)")
         inst.pack(fill="x", padx=6, pady=6)
         row1 = ttk.Frame(inst)
