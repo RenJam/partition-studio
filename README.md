@@ -1,9 +1,10 @@
-# Partition Studio — partition → audio (OMR)
+# Partition Studio — reconnaissance optique de partitions (OMR) → audio
 
 Application bureau qui lit une **photo, un scan ou un PDF de partition**, en
-extrait les notes et le rythme ( Reconnaissance Optique de Partition, OMR ),
-puis génère une **écoute audio (WAV)**, un **MIDI** et un **MusicXML**
-réutilisable dans MuseScore, Logic, etc.
+extrait les notes et le rythme — en français on parle de **reconnaissance
+optique de partitions**, l'acronyme international étant **OMR**
+(*Optical Music Recognition*) — puis génère une **écoute audio (WAV)**, un
+**MIDI** et un **MusicXML** réutilisable dans MuseScore, Logic, etc.
 
 Interface en français (Tkinter), pensée pour les musiciens non informaticiens :
 on charge l'image, on lance la reconnaissance manuellement, on écoute, on exporte.
