@@ -481,6 +481,13 @@ class StudioApp(tk.Tk):
                        side="left", padx=(6, 0))
         ttk.Button(top2, text="⟲ Aligner", width=8,
                    command=self._deskew_current).pack(side="left", padx=(6, 0))
+        # tempo : réglé avant la reconnaissance (il est écrit dans le score
+        # et le MIDI) ; le modifier ensuite met le MIDI à jour tout seul.
+        # Placé juste avant « Reconnaître » pour éviter toute ambiguïté.
+        ttk.Label(top2, text="Tempo (BPM) :").pack(side="right", padx=(14, 0))
+        ttk.Spinbox(top2, from_=40, to=220, textvariable=self.bpm,
+                    width=5).pack(side="right", padx=(4, 0))
+        self.bpm.trace_add("write", self._on_tempo_change)
         self.btn_run = ttk.Button(top2, text="▶  Reconnaître",
                                    style="Accent.TButton",
                                   command=self._run)
@@ -560,21 +567,6 @@ class StudioApp(tk.Tk):
         self.btn_play.pack(side="left", padx=6)
         ttk.Button(play, text="Dossier d'export",
                    command=self._open_export_dir).pack(side="left", padx=2)
-        # tempo : réglage d'écoute, regroupé ici avec l'instrument et la
-        # génération audio (il était auparavant dans la barre du haut)
-        tempo_f = ttk.LabelFrame(tab_ins, text="Tempo")
-        tempo_f.pack(fill="x", padx=6, pady=6)
-        row_t = ttk.Frame(tempo_f)
-        row_t.pack(fill="x", padx=4, pady=(2, 0))
-        ttk.Label(row_t, text="Vitesse :").pack(side="left")
-        ttk.Spinbox(row_t, from_=40, to=220, textvariable=self.bpm,
-                    width=6).pack(side="left", padx=4)
-        ttk.Label(row_t, text="BPM").pack(side="left")
-        self.bpm.trace_add("write", self._on_tempo_change)
-        ttk.Label(tempo_f, style="Hint.TLabel",
-                  text="Le tempo est écrit dans le MIDI ; après changement, "
-                       "« Générer l'audio » produit le nouveau WAV.").pack(
-                           anchor="w", padx=4, pady=(0, 2))
         inst = ttk.LabelFrame(tab_ins, text="Instrument (écoute rapide)")
         inst.pack(fill="x", padx=6, pady=6)
         row1 = ttk.Frame(inst)
@@ -1392,7 +1384,8 @@ class StudioApp(tk.Tk):
         self._sync_midi()
         dur = self.score.total_beats() * 60.0 / max(1, bpm)
         self._set_status(f"Tempo {bpm} BPM — durée ≈ {dur:.0f} s. "
-                         "Cliquez sur « Générer l'audio » pour écouter.")
+                         "MIDI mis à jour automatiquement ; cliquez sur "
+                         "« Générer l'audio » pour écouter.")
 
     def _on_single_instrument(self, *_args) -> None:
         """Choix unique d'instrument : appliqué aux deux voix, puis le MIDI
