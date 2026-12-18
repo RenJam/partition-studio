@@ -185,3 +185,11 @@ données personnelles) ; voir `.gitignore`.
   donne alors de bien meilleurs résultats.
 - La reconnaissance des durées s'appuie sur la forme des têtes, drapeaux et
   lièges ; les partitions manuscrites restent hors périmètre.
+
+## Licence
+
+Distribué sous licence **GNU AGPL-3.0** — voir le fichier [LICENSE](LICENSE).
+
+Cohérente avec les dépendances principales (Audiveris et PyMuPDF, toutes
+deux AGPL-3.0) : toute version dérivée, distribuée ou offerte en réseau,
+doit partager ses modifications sous la même licence.
