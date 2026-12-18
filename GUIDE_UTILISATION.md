@@ -80,10 +80,12 @@ partition… ».
    × temps (horizontal) ; les voix sont colorées (bleu = voix 0, vert = voix 1…).
 6. **Tempo (BPM)** — changer la valeur met le **MIDI à jour instantanément**,
    sans relancer la reconnaissance ; un WAV déjà généré est marqué obsolète.
-7. **Instruments** — chaque voix (portée haute / portée basse) a son instrument
-   parmi les 128 instruments GM ; le timbre global peut être « Synthétiseur »
-   (interne) ou « SoundFont ». Le choix s'applique au MIDI ; « ♪ Générer
-   l'audio » produira le nouveau WAV.
+7. **Audio** — l'onglet « Audio » regroupe la conversion audio (« ♪ Générer
+   l'audio »), l'écoute (« ▶ Écouter ») et le choix de l'instrument parmi les
+   128 instruments GM (choix unique, suffisant pour une écoute rapide ; le
+   timbre global peut être « Synthétiseur » (interne) ou « SoundFont »). Le
+   choix s'applique au MIDI ; pour un réglage fin (instruments par voix,
+   mixage), reprenez le fichier MIDI dans un autre logiciel (DAW).
 8. **« ♪ Générer l'audio »** — produit le WAV avec les réglages du moment
    (quelques secondes ; l'interface reste utilisable).
 9. **« ▶ Écouter »** — lecture du WAV dans l'application (bouton qui devient

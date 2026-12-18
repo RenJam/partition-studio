@@ -364,6 +364,8 @@ class StudioApp(tk.Tk):
         # instrument GM par voix (voix 0 = portée haute, voix 1 = portée basse)
         self.inst_high = tk.StringVar(value="Violon")
         self.inst_low = tk.StringVar(value="Violon")
+        # choix unique d'instrument pour l'écoute rapide (appliqué aux 2 voix)
+        self.inst_single = tk.StringVar(value="Violon")
         # sélection rectangulaire à la souris pour recadrer la zone à analyser
         self.crop_mode = tk.BooleanVar(value=False)
         self._sel_rect: tuple[int, int, int, int] | None = None
@@ -512,7 +514,7 @@ class StudioApp(tk.Tk):
         right = ttk.Frame(body)
         body.add(right, weight=2)
 
-        # --- onglets : portées / résultat / instruments
+        # --- onglets : portées / MIDI / audio
         nb = ttk.Notebook(right)
         nb.pack(fill="both", expand=True, padx=4, pady=2)
 
@@ -533,9 +535,9 @@ class StudioApp(tk.Tk):
                         variable=self.force_pair).pack(anchor="w", padx=4,
                                                        pady=(0, 4))
 
-        # onglet « Résultat » : piano roll + infos + lecture
+        # onglet « MIDI » : piano roll + infos (l'audio se gère dans « Audio »)
         tab_res = ttk.Frame(nb)
-        nb.add(tab_res, text="  Résultat  ")
+        nb.add(tab_res, text="  MIDI  ")
         ttk.Label(tab_res, text="Notes reconnues (hauteur × temps)",
                   padding=(4, 2)).pack(anchor="w")
         self.roll = tk.Canvas(tab_res, width=ROLL_W, height=ROLL_H,
@@ -547,8 +549,12 @@ class StudioApp(tk.Tk):
         self.info_lbl = ttk.Label(tab_res, text="", padding=(4, 4),
                                   justify="left", wraplength=420)
         self.info_lbl.pack(anchor="w")
+
+        # onglet « Audio » : conversion audio, écoute et choix de l'instrument
+        tab_ins = ttk.Frame(nb)
+        nb.add(tab_ins, text="  Audio  ")
         # lecture — le WAV est une sortie explicite, générée à la demande
-        play = ttk.Frame(tab_res)
+        play = ttk.Frame(tab_ins)
         play.pack(fill="x", padx=4, pady=6)
         self.btn_gen = ttk.Button(play, text="♪  Générer l'audio", width=18,
                                   command=self._generate_audio)
@@ -558,37 +564,25 @@ class StudioApp(tk.Tk):
         self.btn_play.pack(side="left", padx=6)
         ttk.Button(play, text="Dossier d'export",
                    command=self._open_export_dir).pack(side="left", padx=2)
-
-        # onglet « Instruments » (voix 1 = portée haute, voix 2 = basse)
-        tab_ins = ttk.Frame(nb)
-        nb.add(tab_ins, text="  Instruments  ")
-        inst = ttk.LabelFrame(tab_ins,
-                              text="Instruments (voix 1 = portée haute)")
+        inst = ttk.LabelFrame(tab_ins, text="Instrument (écoute rapide)")
         inst.pack(fill="x", padx=6, pady=6)
         row1 = ttk.Frame(inst)
         row1.pack(fill="x", padx=4, pady=(2, 0))
-        ttk.Label(row1, text="Haut :").pack(side="left")
-        cb_hi = ttk.Combobox(row1, textvariable=self.inst_high,
+        ttk.Label(row1, text="Instrument :").pack(side="left")
+        cb_hi = ttk.Combobox(row1, textvariable=self.inst_single,
                              state="readonly",
                              values=[name for _, name
                                      in soundfont.GM_INSTRUMENTS],
                              width=24)
-        cb_hi.pack(side="left", padx=(4, 12))
-        # changer un instrument met à jour le MIDI ; l'audio se régénère
+        cb_hi.pack(side="left", padx=4)
+        # changer d'instrument met à jour le MIDI ; l'audio se régénère
         # à la demande (bouton « Générer l'audio »)
-        cb_hi.bind("<<ComboboxSelected>>", self._on_instrument_change)
-        ttk.Label(row1, text="Bas :").pack(side="left")
-        cb_lo = ttk.Combobox(row1, textvariable=self.inst_low,
-                             state="readonly",
-                             values=[name for _, name
-                                     in soundfont.GM_INSTRUMENTS],
-                             width=24)
-        cb_lo.pack(side="left", padx=4)
-        cb_lo.bind("<<ComboboxSelected>>", self._on_instrument_change)
+        cb_hi.bind("<<ComboboxSelected>>", self._on_single_instrument)
         ttk.Label(inst, style="Hint.TLabel",
-                  text="Un seul instrument ? laissez « Bas » identique. "
-                       "Changés après coup, le MIDI est mis à jour ; "
-                       "« Générer l'audio » produit le nouveau WAV.").pack(
+                  text="Choix unique, suffisant pour une écoute rapide ; "
+                       "le MIDI exporté peut ensuite être affiné (instruments, "
+                       "voix) dans un autre logiciel. « Générer l'audio » "
+                       "produit le nouveau WAV.").pack(
                            anchor="w", padx=4, pady=(0, 2))
 
         # journal (sous les onglets)
@@ -1382,6 +1376,13 @@ class StudioApp(tk.Tk):
         self._set_status(f"Tempo {bpm} BPM — durée ≈ {dur:.0f} s. "
                          "Cliquez sur « Générer l'audio » pour écouter.")
 
+    def _on_single_instrument(self, *_args) -> None:
+        """Choix unique d'instrument : appliqué aux deux voix, puis le MIDI
+        est mis à jour (même mécanique qu'avant avec Haut/Bas)."""
+        self.inst_high.set(self.inst_single.get())
+        self.inst_low.set(self.inst_single.get())
+        self._on_instrument_change()
+
     def _on_instrument_change(self, *_args) -> None:
         """Instrument ou timbre modifié : le MIDI est mis à jour
         instantanément ; le nouveau WAV se fait via « Générer l'audio »,
@@ -1389,9 +1390,8 @@ class StudioApp(tk.Tk):
         if self._busy or self.score is None:
             return
         self._sync_midi()
-        hi = self.inst_high.get()
-        lo = self.inst_low.get()
-        self._set_status(f"MIDI mis à jour (haut : {hi}, bas : {lo}). "
+        self._set_status(f"MIDI mis à jour (instrument : "
+                         f"{self.inst_high.get()}). "
                          "Cliquez sur « Générer l'audio » pour écouter.")
 
     def _sync_midi(self) -> None:

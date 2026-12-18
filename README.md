@@ -88,8 +88,9 @@ signale dans le journal — le flux de travail n'est jamais bloqué.
 4. **« ▶ Reconnaître »** : notes, durées, clés et systèmes détectés.
 5. **« ♪ Générer l'audio »** puis **« ▶ Écouter »** ; le **tempo** se modifie à
    chaud (le WAV est régénéré sans relancer la reconnaissance).
-6. Onglet **« Instruments »** : choisir l'instrument General MIDI de chaque
-   voix (Haut / Bas).
+6. Onglet **« Audio »** : générer l'écoute (WAV), l'écouter dans l'app, et
+   choisir l'instrument (choix unique pour une écoute rapide ; le MIDI exporté
+   peut ensuite être affiné dans un DAW).
 7. Export **WAV / MIDI / MusicXML** vers le dossier de son choix.
 
 Guide complet pas à pas : `GUIDE_UTILISATION.md`.
