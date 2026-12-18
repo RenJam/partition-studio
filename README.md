@@ -162,8 +162,8 @@ partition-audio/
 │   ├── synth.py         # synthétiseur additif interne → WAV
 │   ├── soundfont.py     # rendu FluidSynth → WAV
 │   └── audiveris.py     # pont vers le moteur OMR Audiveris
-├── tests/
-│   └── harness.py       # harnais de mesure contre un corpus local
+├── tests/               # tests automatisés (test_*.py) et script de
+│                        # référence audio (gen_reference_audio.py)
 ├── docs/                # documentation et captures d'écran
 ├── Lancer Partition Studio.bat
 ├── GUIDE_UTILISATION.md

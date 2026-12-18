@@ -32,3 +32,11 @@ __pycache__/
 *.mxl
 *.omr
 *_debug.png
+
+# Scripts de diagnostic et rapports locaux (dépendent de scans personnels)
+tests/diag_*.py
+tests/deskew_diag.py
+tests/repro_audiveris.py
+tests/harness.py
+tests/report_latest.json
+tests/assistant_goodking_transcription.md
