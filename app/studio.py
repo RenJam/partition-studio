@@ -488,7 +488,7 @@ class StudioApp(tk.Tk):
         ttk.Spinbox(top2, from_=40, to=220, textvariable=self.bpm,
                     width=5).pack(side="right", padx=(4, 0))
         self.bpm.trace_add("write", self._on_tempo_change)
-        self.btn_run = ttk.Button(top2, text="▶  Reconnaître",
+        self.btn_run = ttk.Button(top2, text="▶  Convertir en MIDI",
                                    style="Accent.TButton",
                                   command=self._run)
         self.btn_run.pack(side="right")
@@ -849,7 +849,7 @@ class StudioApp(tk.Tk):
                 self._set_status(
                     f"Système S{k_sys + 1} "
                     + ("inclus" if turn_off else "exclu")
-                    + " — relancez « Reconnaître ».")
+                    + " — relancez « Convertir en MIDI ».")
                 return
         for k, x0, y0, x1, y1 in self._staff_rects:
             if x0 - 4 <= x <= x1 + 4 and y0 - 6 <= y <= y1 + 6:
@@ -861,7 +861,7 @@ class StudioApp(tk.Tk):
                     msg = f"Portée {k + 1} exclue"
                 self._sync_staff_vars()
                 self._show_page()
-                self._set_status(msg + " — relancez « Reconnaître » pour appliquer.")
+                self._set_status(msg + " — relancez « Convertir en MIDI » pour appliquer.")
                 return
 
     def _sync_staff_vars(self) -> None:
@@ -883,7 +883,7 @@ class StudioApp(tk.Tk):
         self.btn_run.configure(state="disabled")
         self.btn_gen.configure(state="disabled")
         self.btn_play.configure(state="disabled")
-        self._set_status("Reconnaissance en cours…")
+        self._set_status("Conversion en cours…")
         pages = (list(range(len(self.images))) if self.all_pages.get()
                  else [self.page_idx])
         bpm = int(self.bpm.get())
@@ -1360,7 +1360,7 @@ class StudioApp(tk.Tk):
                                     row=k // 2, column=k % 2,
                                     sticky="w", padx=4, pady=1)
         self._set_status(f"{len(staves)} portée(s) détectée(s) — décochez "
-                         "celles à ignorer, puis « Reconnaître ».")
+                         "celles à ignorer, puis « Convertir en MIDI ».")
         self._show_page()
 
     # ------------------------------------------ tempo / instruments
@@ -1436,8 +1436,8 @@ class StudioApp(tk.Tk):
         timbre, tempo) et resynchronise le MIDI. Le rendu peut prendre
         quelques secondes : il tourne dans un thread séparé."""
         if self.score is None or not self.export_files:
-            messagebox.showinfo("Info", "Reconnaître d'abord une partition "
-                                        "(bouton « Reconnaître »).")
+            messagebox.showinfo("Info", "Convertir d'abord une partition "
+                                        "(bouton « Convertir en MIDI »).")
             return
         if self._busy:
             return
