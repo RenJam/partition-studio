@@ -193,10 +193,18 @@ class Score:
                 while idx < len(vn) and vn[idx].start < bar_start - 1e-9:
                     idx += 1
                 while pos < bar_end - 1e-9:
+                    # ignorer les notes déjà passées (durées incohérentes
+                    # venant d'un OMR externe : notes qui se chevauchent)
+                    while idx < len(vn) and vn[idx].start < pos - 1e-6:
+                        idx += 1
                     if idx < len(vn) and abs(vn[idx].start - pos) < 1e-6:
                         n = vn[idx]
                         idx += 1
                         dur = min(n.duration, bar_end - pos)
+                        if dur <= 1e-9:
+                            # durée nulle : note ignorée plutôt que boucle
+                            # infinie
+                            continue
                         emit(n, dur, chord=False, voice=voice)
                         # notes simultanées dans la même voix (accords)
                         while (idx < len(vn)
@@ -213,9 +221,11 @@ class Score:
                         # silence jusqu'à la note suivante ou fin de mesure
                         nxt = vn[idx].start if idx < len(vn) else bar_end
                         nxt = min(max(nxt, pos), bar_end)
+                        if nxt <= pos + 1e-9:
+                            # garde anti-boucle-infinie : on remplit la
+                            # mesure restante d'un seul repos
+                            nxt = bar_end
                         rest = nxt - pos
-                        if rest <= 1e-9:
-                            rest = bar_end - pos
                         emit_rest(rest, voice)
                         pos = nxt
             xml.append("    </measure>")

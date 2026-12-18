@@ -1232,6 +1232,8 @@ class StudioApp(tk.Tk):
                                  "ou portées non détectées.")
                 self._log("Aucune note reconnue.")
                 return
+            # le score est affiché (onglet MIDI) même si l'export échoue
+            self.score = score
             # aperçu de la dernière page traitée
             if last is not None:
                 self.last_systems = last[5]
@@ -1251,19 +1253,24 @@ class StudioApp(tk.Tk):
             # la reconnaissance n'écrit plus le WAV (trop coûteux et souvent
             # périmé si on change d'instruments ensuite) : MIDI + MusicXML
             # sont les livrables, l'audio se fait à la demande
-            written = export_all(score, out_dir, "partition", debug_img,
-                                 use_soundfont=use_sf, want_wav=False)
+            written: list[str] = []
+            try:
+                written = export_all(score, out_dir, "partition", debug_img,
+                                     use_soundfont=use_sf, want_wav=False)
+            except Exception as e:  # noqa: BLE001
+                self._log(f"Export échoué ({type(e).__name__}: {e}) — le "
+                          "score reste affiché ; l'audio peut être généré.")
             self.wav_path = ""
             self.export_files = written
-            self.score = score
             total_s = score.total_beats() * 60.0 / bpm
-            self._log(f"Export terminé dans : {out_dir}")
-            for f in written:
-                self._log("  " + os.path.basename(f))
+            if written:
+                self._log(f"Export terminé dans : {out_dir}")
+                for f in written:
+                    self._log("  " + os.path.basename(f))
             self.after(0, lambda: self._on_success(total_s, len(score.notes),
                                                     len(written)))
         except Exception as e:  # noqa: BLE001
-            self._log(f"Erreur : {e}")
+            self._log(f"Erreur : {type(e).__name__}: {e}")
             self._set_status(f"Erreur : {e}")
         finally:
             self._busy = False
