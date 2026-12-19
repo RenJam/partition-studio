@@ -6,6 +6,9 @@ tests/debug/
 base_connaissance/
 scans/
 
+# Captures brutes (les copies nommées pour la doc sont dans docs/screenshots/)
+image/
+
 # Captures / scans personnels à la racine
 Numérisation_*.jpg
 violon_trois.jpg

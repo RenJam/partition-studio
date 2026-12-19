@@ -80,19 +80,29 @@ signale dans le journal — le flux de travail n'est jamais bloqué.
 ### Application « Partition Studio » (recommandée)
 
 1. **« Ouvrir une partition… »** (image jpg/png/bmp/tiff ou PDF) ou
-   **« Scanner… »** (scanner WIA).
+   **« Scanner… »** (scanner WIA). Les PDF multipages se naviguent avec ◀ ▶ ;
+   la case **« Toutes les pages »** enchaîne toutes les pages d'un même
+   morceau (le temps est cumulé d'une page à l'autre).
 2. **« Détecter les portées »** : la détection **n'est jamais automatique**
    après le chargement — c'est volontaire, pour garder la main sur le flux.
-3. Cocher les portées à conserver (ou cliquer une portée / son accolade dans
-   l'aperçu pour l'exclure). Option **« Recadrage à la souris »** pour
-   découper un système avant reconnaissance — recommandé sur les pages denses.
-4. **« ▶ Reconnaître »** : notes, durées, clés et systèmes détectés.
-5. **« ♪ Générer l'audio »** puis **« ▶ Écouter »** ; le **tempo** se modifie à
-   chaud (le WAV est régénéré sans relancer la reconnaissance).
-6. Onglet **« Audio »** : générer l'écoute (WAV), l'écouter dans l'app, et
-   choisir l'instrument (choix unique pour une écoute rapide ; le MIDI exporté
-   peut ensuite être affiné dans un DAW).
-7. Export **WAV / MIDI / MusicXML** vers le dossier de son choix.
+3. Onglet **« Portées »** : cocher les portées à conserver (ou cliquer une
+   portée / son accolade dans l'aperçu pour l'exclure). Option **« Pièce en
+   double portée »** pour fusionner les portées par paires (grand staff).
+4. Si besoin, outiller l'image avant reconnaissance : **« Recadrage à la
+   souris »** puis **« Valider le recadrage »** (découper un système —
+   recommandé sur les pages denses), **« ↻ 90° »**, **« ↕ 180° »** et
+   **« ⟲ Aligner »** (redressement automatique des scans de travers).
+5. Choisir le **Moteur** (Interne ou Audiveris) et le **Timbre**
+   (Synthétiseur ou SoundFont), régler le **Tempo (BPM)**, puis
+   **« ▶ Convertir en MIDI »**.
+6. Onglet **« MIDI »** : piano roll des notes reconnues — hauteur (vertical)
+   × temps (horizontal), voix colorées.
+7. Onglet **« Audio »** : **« ♪ Générer l'audio »**, **« ▶ Écouter »**,
+   **« Dossier d'export »** et choix de l'instrument (écoute rapide ; le
+   MIDI exporté peut ensuite être affiné dans un DAW). Le tempo se modifie à
+   chaud : le MIDI se met à jour sans relancer la reconnaissance.
+8. Export **WAV / MIDI / MusicXML** dans le dossier `<nom_du_fichier>_export`
+   à côté de la source.
 
 Guide complet pas à pas : `GUIDE_UTILISATION.md`.
 
@@ -112,18 +122,22 @@ de 1). Génère `sortie.wav`, `sortie.mid`, `sortie.musicxml` et un aperçu
 
 Les captures sont stockées dans `docs/screenshots/` :
 
-![Recadrage : sélection de la zone au souris](docs/screenshots/04-recadrage-zone-selection.png)
+![Fenêtre principale](docs/screenshots/01-fenetre-principale.png)
+_Fenêtre principale : aperçu avec les portées détectées (Violon / Violoncelle),
+moteur Audiveris, tempo, onglets Portées / MIDI / Audio et journal._
+
+![Recadrage : sélection de la zone à la souris](docs/screenshots/04-recadrage-selection.png)
 _Recadrage à la souris : on entoure le système à conserver avant reconnaissance._
 
-![Recadrage : zone validée](docs/screenshots/05-recadrage-zone-validee.png)
-_Le recadrage validé : seule la zone entourée est envoyée au moteur OMR._
+![Recadrage : zone validée](docs/screenshots/05-recadrage-valide.png)
+_Recadrage validé : seul le système entouré est envoyé au moteur OMR._
 
-<!-- Captures à venir :
-![Fenêtre principale](docs/screenshots/01_fenetre_principale.png)
-![Sélection des portées](docs/screenshots/02_selection_portees.png)
-![Résultat de la reconnaissance](docs/screenshots/03_resultat.png)
-![Piano roll et export](docs/screenshots/06_piano_roll.png)
--->
+![Onglet MIDI : piano roll](docs/screenshots/02-midi-piano-roll.png)
+_Onglet MIDI : piano roll des notes reconnues (hauteur × temps), voix colorées._
+
+![Onglet Audio](docs/screenshots/03-audio-instrument.png)
+_Onglet Audio : « ♪ Générer l'audio », « ▶ Écouter », dossier d'export et
+choix de l'instrument pour l'écoute rapide._
 
 ## Comment l'application lit une partition
 
