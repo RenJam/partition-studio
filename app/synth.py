@@ -37,7 +37,7 @@ def _note_signal(freq: float, dur: float, sr: int = SAMPLE_RATE) -> np.ndarray:
 
 def render_wav(score: Score, path: str, sr: int = SAMPLE_RATE) -> float:
     """Rend le score en WAV 16 bits. Retourne la durée en secondes."""
-    sec_per_beat = 60.0 / score.tempo
+    sec_per_beat = 60.0 / max(1, score.tempo)
     total = score.total_beats() * sec_per_beat + 0.5
     n_total = int(total * sr)
     buffer = np.zeros(n_total, dtype=np.float64)

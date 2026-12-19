@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from xml.sax.saxutils import escape
 
 TICKS_PER_QUARTER = 480
 
@@ -57,8 +58,10 @@ class Score:
         div = TICKS_PER_QUARTER
         events: list[tuple[int, int, bytes]] = []
 
-        # tempo
-        us_per_quarter = int(round(60_000_000 / self.tempo))
+        # tempo (borné : 0 diviserait, un tempo très élevé ferait déborder
+        # le champ MIDI de 3 octets — us_per_quarter doit tenir dans 1..2^24-1)
+        tempo = max(1, self.tempo)
+        us_per_quarter = max(1, min(0xFFFFFF, int(round(60_000_000 / tempo))))
         events.append((0, 0, b"\xff\x51\x03" + us_per_quarter.to_bytes(3, "big")))
         # program change par voix présente (canal = voix, 0-15)
         voices = sorted({max(0, min(15, n.voice)) for n in self.notes}) or [0]
@@ -135,7 +138,9 @@ class Score:
         xml: list[str] = []
         xml.append('<?xml version="1.0" encoding="UTF-8"?>')
         xml.append('<score-partwise version="3.1">')
-        xml.append(f"  <work><work-title>{self.title}</work-title></work>")
+        # titre échappé : un titre contenant <, > ou & ne doit pas pouvoir
+        # casser (ou injecter du markup dans) le MusicXML généré
+        xml.append(f"  <work><work-title>{escape(self.title)}</work-title></work>")
         xml.append('  <part-list><score-part id="P1"><part-name>Partition</part-name>'
                    '</score-part></part-list>')
         xml.append('  <part id="P1">')

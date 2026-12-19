@@ -60,7 +60,11 @@ def load_pages(path: str, dpi: int = 200) -> list[Image.Image]:
         try:
             import pymupdf
         except ImportError as e:
-            raise SystemExit(
+            # RuntimeError (et non SystemExit) : SystemExit hérite de
+            # BaseException et ne serait pas capté par « except Exception »
+            # dans l'interface — l'application planterait au lieu d'afficher
+            # une boîte de dialogue.
+            raise RuntimeError(
                 "PDF : installez la librairie 'pymupdf' (pip install pymupdf)"
             ) from e
         doc = pymupdf.open(path)
@@ -611,6 +615,20 @@ class StudioApp(tk.Tk):
     def _set_status(self, msg: str) -> None:
         self.after(0, lambda: self.status.configure(text=msg))
 
+    def _bpm(self) -> int:
+        """BPM saisi, ramené dans la plage autorisée (40-220). La zone de
+        saisie accepte n'importe quelle valeur : un tempo 0 (ou négatif)
+        ferait planter les exports (division par zéro), et un tempo très
+        élevé ferait déborder le champ tempo du MIDI."""
+        try:
+            v = int(self.bpm.get())
+        except (ValueError, tk.TclError):
+            v = 100
+        if not 40 <= v <= 220:
+            v = max(40, min(220, v))
+            self.bpm.set(v)
+        return v
+
     # ----------------------------------------------------------------- import
     def _browse(self) -> None:
         path = filedialog.askopenfilename(title="Choisir une partition",
@@ -886,7 +904,7 @@ class StudioApp(tk.Tk):
         self._set_status("Conversion en cours…")
         pages = (list(range(len(self.images))) if self.all_pages.get()
                  else [self.page_idx])
-        bpm = int(self.bpm.get())
+        bpm = self._bpm()
         staff_sel = None
         kept = None
         if self.excluded and self.preview and self.preview[0] == self.page_idx:
@@ -1375,7 +1393,7 @@ class StudioApp(tk.Tk):
         self._tempo_job = None
         if self.score is None or not self.export_files:
             return
-        bpm = int(self.bpm.get())
+        bpm = self._bpm()
         if bpm == self.score.tempo:
             return
         self.score.tempo = bpm

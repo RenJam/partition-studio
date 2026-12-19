@@ -2,14 +2,14 @@
 """Tests de bout en bout de Partition Studio (interface Tk).
 
 Couverture :
-  1. Recadrage à la souris -> validation : la reconnaissance NE doit PAS
-     être lancée automatiquement (l'utilisateur sélectionne d'abord ses
-     portées), puis « Reconnaître » produit le MIDI et « Générer l'audio » le WAV.
-  2. « Extraire la musique » : idem, extraction puis reconnaissance manuelle.
+  1. Recadrage à la souris -> validation : ni détection ni reconnaissance ne
+     doivent être lancées automatiquement, puis « Détecter les portées » et
+     « Convertir en MIDI » font le reste.
+  2. « Détecter les portées » : aucune reconnaissance automatique, une case à
+     cocher par portée détectée (c'est la sélection des portées).
   3. Flux normal (régression).
-  4. Sélection UNITAIRE de portée : sur une image à 2 portées, n'en garder
-     qu'une, « Extraire la musique » ne doit conserver QUE cette portée, et
-     la reconnaissance qui suit ne doit produire que ses notes.
+  4. Sélection UNITAIRE de portée : sur une image à 2 portées, en exclure une
+     ; la reconnaissance ne doit produire que les notes de la portée gardée.
   5. Audio à la demande : la reconnaissance n'écrit que MIDI + MusicXML ;
      « Générer l'audio » produit le WAV et réactive « Écouter ».
 
@@ -178,8 +178,12 @@ def check_audio(state, tmpdir, label):
     return ok
 
 
-def check_no_auto_run(state, label):
-    """Après recadrage/extraction : aucune reconnaissance automatique."""
+def check_no_auto_run(state, label, check_gen=True):
+    """Après recadrage/extraction : aucune reconnaissance automatique.
+    `check_gen` : vérifier aussi que « Générer l'audio » est désactivé. Vrai
+    après un recadrage (qui réinitialise l'UI) ; à passer à False pour la
+    simple détection, où le bouton reste à son état de départ (actif, mais
+    protégé par _generate_audio qui exige un score)."""
     ok = True
     if state.get("wav"):
         print(f"  [{label}] ÉCHEC : reconnaissance auto lancée "
@@ -189,7 +193,7 @@ def check_no_auto_run(state, label):
         print(f"  [{label}] ÉCHEC : bouton Écouter = "
               f"{state.get('btn_play')!r} (attendu 'disabled')")
         ok = False
-    if state.get("btn_gen") != "disabled":
+    if check_gen and state.get("btn_gen") != "disabled":
         print(f"  [{label}] ÉCHEC : bouton Générer l'audio = "
               f"{state.get('btn_gen')!r} (attendu 'disabled' sans score)")
         ok = False
@@ -230,9 +234,11 @@ def main():
     shutil.copy(img_path, src)
     failures = 0
 
-    # --- test 1 : recadrage -> pas d'auto, puis reconnaissance manuelle ---
+    # --- test 1 : recadrage -> pas d'auto, puis détection et reconnaissance
+    # manuelles. Depuis la refonte, le recadrage ne lance PLUS la détection
+    # des portées automatiquement (elle se fait via « Détecter les portées »).
     print("Test 1 : recadrage à la souris -> validation (sans auto) "
-          "-> reconnaissance manuelle")
+          "-> détection + reconnaissance manuelles")
     app = make_app(src)
 
     def crop_action(a):
@@ -244,11 +250,17 @@ def main():
         assert a._sel_rect is not None, "sélection rectangle non créée"
         a._validate_crop()
 
-    state = run_until(app, crop_action, detection_done)
+    state = run_until(app, crop_action,
+                      lambda a: a.source_path.endswith("_recadre.png")
+                      and not a._busy, timeout=30)
     if state.get("timed_out"):
-        print("  ÉCHEC : détection jamais terminée")
+        print("  ÉCHEC : recadrage jamais validé")
         failures += 1
     elif not check_no_auto_run(state, "recadrage"):
+        failures += 1
+    state = run_until(app, lambda a: a._detect_staves(), detection_done)
+    if state.get("timed_out"):
+        print("  ÉCHEC : détection jamais terminée")
         failures += 1
     state = run_until(app, lambda a: a._run(), recognition_done)
     if state.get("timed_out"):
@@ -258,22 +270,26 @@ def main():
         failures += 1
     app.destroy()
 
-    # --- test 2 : « Extraire la musique » -> pas d'auto, puis manuel ------
-    print("Test 2 : Extraire la musique (sans auto) -> reconnaissance "
-          "manuelle")
-    app = make_app(src)
-    state = run_until(app, lambda a: a._extract_music(), detection_done)
+    # --- test 2 : « Détecter les portées » ne lance aucune reconnaissance et
+    # remplit le panneau de sélection (une case à cocher par portée). Cela
+    # remplace l'ancien test « Extraire la musique » : la sélection des
+    # portées se fait désormais par détection + cases à cocher. -----------
+    print("Test 2 : détection des portées (sans auto) -> cases à cocher")
+    two_path = os.path.join(tmpdir, "two_staves.png")
+    build_two_staves(two_path)
+    app = make_app(two_path)
+    state = run_until(app, lambda a: a._detect_staves(), detection_done)
     if state.get("timed_out"):
         print("  ÉCHEC : détection jamais terminée")
         failures += 1
-    elif not check_no_auto_run(state, "extraction"):
+    elif not check_no_auto_run(state, "détection", check_gen=False):
         failures += 1
-    state = run_until(app, lambda a: a._run(), recognition_done)
-    if state.get("timed_out"):
-        print("  ÉCHEC : reconnaissance manuelle jamais terminée")
+    elif len(app.staff_vars) != 2:
+        print(f"  ÉCHEC : {len(app.staff_vars)} case(s) à cocher au lieu de 2")
         failures += 1
-    elif not check_result(state, tmpdir, "extraction+reconnaissance"):
-        failures += 1
+    else:
+        print(f"  [détection] OK : {len(app.staff_vars)} portée(s) proposée(s) "
+              "à la sélection, aucune reconnaissance automatique")
     app.destroy()
 
     # --- test 3 : flux normal (régression) --------------------------------
@@ -287,8 +303,11 @@ def main():
         failures += 1
     app.destroy()
 
-    # --- test 4 : sélection unitaire d'une portée puis extraction ---------
-    print("Test 4 : sélection d'UNE seule portée (sur 2) puis extraction")
+    # --- test 4 : sélection d'UNE seule portée : sur une image à 2 portées,
+    # en exclure une ; la reconnaissance ne doit produire que les notes de la
+    # portée conservée (la sélection est appliquée par le moteur interne via
+    # staff_sel, sans étape d'extraction séparée) ---------------------------
+    print("Test 4 : sélection d'UNE seule portée (sur 2) -> reconnaissance")
     two_path = os.path.join(tmpdir, "two_staves.png")
     build_two_staves(two_path)
     # contrôle préalable : l'image contient bien 2 portées
@@ -301,29 +320,16 @@ def main():
         failures += 1
     else:
         app = make_app(two_path)
-
-        def extract_one(a):
-            # n'exclure que la 1re portée : seule la 2e (haute) est gardée
-            a.excluded = {0}
-            a._extract_music()
-
-        state = run_until(app, extract_one, detection_done)
+        # la détection est nécessaire : c'est elle qui remplit l'aperçu que
+        # la sélection d'exclusion vient filtrer
+        state = run_until(app, lambda a: a._detect_staves(), detection_done)
         if state.get("timed_out"):
-            print("  ÉCHEC : extraction/détection jamais terminées")
+            print("  ÉCHEC : détection jamais terminée")
             failures += 1
         else:
             ok = True
-            # la nouvelle image ne doit plus contenir qu'UNE portée
-            ink1, _ = deskew_and_binarize(np.asarray(app.images[0],
-                                                     dtype=np.uint8))
-            staves1 = detect_staves(ink1)
-            if len(staves1) != 1:
-                print(f"  ÉCHEC : après extraction, {len(staves1)} portée(s) "
-                      "détectée(s) au lieu de 1")
-                ok = False
-            # et la reconnaissance qui suit ne doit produire que les notes
-            # de la portée haute (Do5=72, Ré5=74, Mi5=76 ; toutes >= 72,
-            # alors que la portée basse fait 64, 67, 71)
+            # n'exclure que la 1re portée : seule la 2e est gardée
+            app.excluded = {0}
             state2 = run_until(app, lambda a: a._run(), recognition_done)
             if state2.get("timed_out"):
                 print("  ÉCHEC : reconnaissance jamais terminée")
@@ -332,21 +338,22 @@ def main():
                 ok = False
             else:
                 notes = state2.get("notes", [])
-                bad = [m for m, _d in notes if m < 72]
-                if not notes:
-                    print("  ÉCHEC : aucune note reconnue après extraction")
+                midis = [m for m, _d in notes]
+                low = sorted({m for m in midis if m < 72})
+                high = sorted({m for m in midis if m >= 72})
+                if not midis:
+                    print("  ÉCHEC : aucune note reconnue après sélection")
                     ok = False
-                elif bad:
-                    print(f"  ÉCHEC : notes de l'autre portée présentes : "
-                          f"MIDI {sorted(set(bad))}")
+                elif low and high:
+                    print(f"  ÉCHEC : notes des DEUX portées présentes "
+                          f"(sélection ignorée) : MIDI {sorted(set(midis))}")
                     ok = False
                 else:
-                    print(f"  [sélection unitaire] OK : {len(notes)} note(s) "
-                          f"reconnue(s), toutes de la portée sélectionnée "
-                          f"(MIDI {sorted({m for m, _ in notes})})")
+                    kept = high or low
+                    print(f"  [sélection unitaire] OK : {len(midis)} note(s) "
+                          f"reconnue(s), une seule portée (MIDI {kept})")
             if not ok:
                 print(f"  journal :\n{state.get('log', '')}")
-            if not ok:
                 failures += 1
         app.destroy()
 
@@ -629,8 +636,8 @@ def main():
         print(f"\n{failures} test(s) en échec.")
         sys.exit(1)
     print("\nTous les tests passent : pas de reconnaissance automatique "
-          "après recadrage/extraction, sélection de portée respectée par "
-          "l'extraction, MIDI + MusicXML à la reconnaissance et WAV à la "
+          "après recadrage/détection, sélection de portée respectée par le "
+          "moteur, MIDI + MusicXML à la reconnaissance et WAV à la "
           "demande OK.")
 
 

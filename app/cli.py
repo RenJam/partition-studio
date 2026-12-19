@@ -165,12 +165,19 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.image:
         p.error("indiquez une image (ou --demo)")
-    if args.engine == "audiveris":
-        run_audiveris(args.image, args.output, args.bpm,
-                      args.audiveris_home, args.no_audio)
-        return 0
-    run(args.image, args.output, args.clef, args.bpm, args.no_audio,
-        args.staves)
+    # tempo borné : 0 diviserait, un tempo démesuré ferait déborder le champ
+    # tempo du MIDI (les exports se protègent déjà, on évite l'effet bizarre)
+    args.bpm = max(1, min(1000, args.bpm))
+    try:
+        if args.engine == "audiveris":
+            run_audiveris(args.image, args.output, args.bpm,
+                          args.audiveris_home, args.no_audio)
+            return 0
+        run(args.image, args.output, args.clef, args.bpm, args.no_audio,
+            args.staves)
+    except RuntimeError as e:  # RuntimeError couvre aussi AudiverisError
+        print(f"Erreur : {e}")
+        return 1
     return 0
 
 

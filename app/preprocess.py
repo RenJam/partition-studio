@@ -12,7 +12,9 @@ def load_gray(path: str, max_width: int = 2400) -> np.ndarray:
         try:
             import pymupdf
         except ImportError as e:
-            raise SystemExit(
+            # RuntimeError (et non SystemExit) : une librairie ne doit pas
+            # pouvoir terminer le processus de l'appelant.
+            raise RuntimeError(
                 "PDF : installez la librairie 'pymupdf' (pip install pymupdf)"
             ) from e
         doc = pymupdf.open(path)
