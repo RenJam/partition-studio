@@ -565,10 +565,12 @@ def main():
     app.destroy()
 
     # --- test 9 : la sélection de portées doit être respectée par le moteur
-    # Audiveris : la page envoyée à Audiveris est recadrée sur les portées
-    # gardées (régression : « garder les 2 premières portées » décodait
-    # toute la partition via le filtre de parties MusicXML)
-    print("Test 9 : sélection de portées -> recadrage avant Audiveris")
+    # Audiveris. Le recadrage spatial a été supprimé : les mesures montrent
+    # qu'Audiveris rend bien mieux sur la page complète (193 notes) que sur
+    # des bandes recadrées (83 notes). La page entière est donc envoyée, et
+    # la sélection est appliquée en aval par filtrage des parties MusicXML
+    # quand le nombre de parties correspond au nombre de portées détectées.
+    print("Test 9 : sélection de portées -> page complète + filtrage aval")
     app = make_app(two)
     app.engine.set("Audiveris")
     state = run_until(app, lambda a: a._detect_staves(), detection_done)
@@ -578,9 +580,30 @@ def main():
     app.excluded = {1}          # ne garder que la portée du haut
     captured: dict = {}
 
+    fake_sel = os.path.join(tmpdir, "fake_sel.xml")
+    with open(fake_sel, "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0"?>\n'
+                '<score-partwise version="3.1">\n'
+                '  <part-list><score-part id="P1"><part-name>P1</part-name>'
+                '</score-part><score-part id="P2"><part-name>P2</part-name>'
+                '</score-part></part-list>\n'
+                '  <part id="P1">\n    <measure number="1">\n'
+                '      <attributes><divisions>1</divisions></attributes>\n'
+                + "".join('      <note><pitch><step>C</step><octave>4</octave>'
+                          '</pitch><duration>1</duration></note>\n'
+                          for _ in range(6))
+                + '    </measure>\n  </part>\n'
+                '  <part id="P2">\n    <measure number="1">\n'
+                '      <attributes><divisions>1</divisions></attributes>\n'
+                + "".join('      <note><pitch><step>G</step><octave>4</octave>'
+                          '</pitch><duration>1</duration></note>\n'
+                          for _ in range(6))
+                + '    </measure>\n  </part>\n'
+                '</score-partwise>\n')
+
     def fake_transcribe(image, outdir=None, home=None, timeout=600):
         captured["img"] = Image.open(image).convert("L")
-        return []
+        return [fake_sel]
 
     orig_transcribe = auv.transcribe_all
     auv.transcribe_all = fake_transcribe
@@ -597,16 +620,18 @@ def main():
     else:
         cap = captured["img"]
         orig = Image.open(two).convert("L")
-        ink_rows = np.where((np.asarray(cap) < 200).any(axis=1))[0]
-        # le recadrage doit avoir supprimé la portée du bas : l'image envoyée
-        # est nettement plus courte que la page complète
-        if cap.height < orig.height * 0.7 and len(ink_rows):
-            print(f"  [sélection] OK : image envoyée à Audiveris recadrée "
-                  f"({cap.height} px contre {orig.height} px, portée du "
-                  "bas absente)")
+        notes = state.get("notes", [])
+        log = state.get("log", "")
+        full_page = cap.height == orig.height
+        only_top = len(notes) == 6 and all(n[0] == 60 for n in notes)
+        if full_page and only_top and "ignorée" not in log:
+            print(f"  [sélection] OK : page complète envoyée ({cap.height} "
+                  "px) et filtrage aval : 6 notes de la portée du haut")
         else:
-            print(f"  ÉCHEC : recadrage absent (cap={cap.height}, "
-                  f"orig={orig.height})")
+            print(f"  ÉCHEC : page_complete={full_page} "
+                  f"(cap={cap.height}, orig={orig.height}), "
+                  f"notes_haut_seules={only_top} ({len(notes)} notes), "
+                  f"ignorée={'ignorée' in log}")
             failures += 1
     app.destroy()
 

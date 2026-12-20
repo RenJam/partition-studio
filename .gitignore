@@ -6,6 +6,11 @@ tests/debug/
 base_connaissance/
 scans/
 
+# Benchmark local (partitions PDF lourdes, logs) et médias vidéo
+# (modèles ONNX ~150 Mo) : trop volumineux pour le dépôt
+tests/benchmark/
+video/
+
 # Captures brutes (les copies nommées pour la doc sont dans docs/screenshots/)
 image/
 
