@@ -98,7 +98,7 @@ signale dans le journal — le flux de travail n'est jamais bloqué.
 6. Onglet **« MIDI »** : piano roll des notes reconnues — hauteur (vertical)
    × temps (horizontal), voix colorées.
 7. Onglet **« Audio »** : **« ♪ Générer l'audio »**, **« ▶ Écouter »**,
-   **« Dossier d'export »** et choix de l'instrument (écoute rapide ; le
+   **« Exporter »** et choix de l'instrument (écoute rapide ; le
    MIDI exporté peut ensuite être affiné dans un DAW). Le tempo se modifie à
    chaud : le MIDI se met à jour sans relancer la reconnaissance.
 8. Export **WAV / MIDI / MusicXML** dans le dossier `<nom_du_fichier>_export`
@@ -198,7 +198,18 @@ données personnelles) ; voir `.gitignore`.
   peut rater des lignes : le **recadrage à la souris** système par système
   donne alors de bien meilleurs résultats.
 - La reconnaissance des durées s'appuie sur la forme des têtes, drapeaux et
-  lièges ; les partitions manuscrites restent hors périmètre.
+  lièges ; **les partitions manuscrites restent hors périmètre et peu
+  fiables** : sur le benchmark, pour deux manuscrits écrits à la main,
+  Audiveris ne produit aucun résultat et le moteur interne renvoie soit 0
+  note, soit — pire — une centaine de « notes » faussement détectées sur des
+  taches d'encre (125 sur le manuscrit Scarlatti). Un manuscrit peut donc
+  sembler « reconnu » alors que le résultat est du bruit : à vérifier à
+  l'oreille, jamais à considérer comme fiable.
+- Les deux moteurs attendent de l'encre sombre sur fond clair. Une polarité
+  inversée (fond sombre) n'est pas lue : l'inversion automatique avant
+  décodage a été testée sur le benchmark et casse la reconnaissance
+  (0 note interne, aucune sortie Audiveris). Aucun traitement de ce type
+  n'est donc appliqué ; les pages sombres doivent être ré-inversées en amont.
 
 ## Licence
 

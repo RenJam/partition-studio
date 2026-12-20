@@ -205,8 +205,8 @@ def draw_debug_image(gray_img: Image.Image, ink: np.ndarray, staves,
 
 
 def open_with_system(path: str) -> None:
-    """Ouvre un fichier avec le logiciel par défaut du système."""
-    if not os.path.isfile(path):
+    """Ouvre un fichier ou un dossier avec le logiciel par défaut du système."""
+    if not os.path.exists(path):
         return
     if sys.platform == "win32":
         os.startfile(path)  # type: ignore[attr-defined]
@@ -569,7 +569,7 @@ class StudioApp(tk.Tk):
         self.btn_play = ttk.Button(play, text="▶  Écouter", width=12,
                                    command=self._toggle_play, state="disabled")
         self.btn_play.pack(side="left", padx=6)
-        ttk.Button(play, text="Dossier d'export",
+        ttk.Button(play, text="Exporter",
                    command=self._open_export_dir).pack(side="left", padx=2)
         inst = ttk.LabelFrame(tab_ins, text="Instrument (écoute rapide)")
         inst.pack(fill="x", padx=6, pady=6)
@@ -1180,9 +1180,13 @@ class StudioApp(tk.Tk):
             self._log(f"— Page {pno + 1}/{len(pages)} : Audiveris …")
             fd, tmp = tempfile.mkstemp(suffix=".png")
             os.close(fd)
+            # Pas de recadrage spatial : les mesures montrent qu'Audiveris
+            # rend bien mieux sur la page complète (193 notes) que sur des
+            # bandes recadrées (83 notes, voire 44). La sélection de
+            # portées est appliquée en aval, par filtrage des parties
+            # MusicXML, quand le nombre de parties correspond au nombre de
+            # portées détectées.
             img = self.images[pno]
-            if kept is not None and pno == self.page_idx:
-                img = self._crop_music(img, keep=kept)
             img.save(tmp)
             try:
                 # Audiveris peut découper la page en plusieurs scores
@@ -1195,8 +1199,28 @@ class StudioApp(tk.Tk):
                     pass
             page_notes = 0
             for xml in xmls:
+                # sélection utilisateur -> filtrage des parties MusicXML,
+                # seulement si le nombre de parties correspond au nombre de
+                # portées détectées (sinon Audiveris a regroupé/découpé les
+                # portées et le filtrage serait faux).
+                parts_filter = None
+                if (kept is not None and pno == self.page_idx
+                        and self.preview and self.preview[0] == pno):
+                    import xml.etree.ElementTree as _ET
+                    n_st = len(self.preview[3])
+                    try:
+                        ids = [p.get("id") for p in
+                               _ET.parse(xml).getroot().findall("part")]
+                    except _ET.ParseError:
+                        ids = []
+                    if len(ids) == n_st:
+                        parts_filter = [ids[k] for k in kept]
+                    else:
+                        self._log("      sélection ignorée par Audiveris "
+                                  f"({len(ids)} partie(s) pour {n_st} "
+                                  "portée(s) détectée(s))")
                 sc = read_musicxml(xml, title="Partition (Audiveris)",
-                                   tempo=bpm)
+                                   tempo=bpm, parts=parts_filter)
                 page_notes += len(sc.notes)
                 # Audiveris ajoute parfois un long repos en tête (page
                 # complète avec titre/illustrations) : on le retire pour
@@ -1226,7 +1250,8 @@ class StudioApp(tk.Tk):
                 try:
                     if kept is not None:
                         self._log(f"Sélection : {len(kept)} portée(s) "
-                                  "conservée(s) (recadrage avant Audiveris).")
+                                  "conservée(s) (page complète envoyée à "
+                                  "Audiveris, filtrage en aval).")
                     score = self._recognize_audiveris(pages, bpm, kept)
                 except Exception as exc:  # noqa: BLE001
                     self._log(f"Audiveris en échec ({exc}) — repli sur le "

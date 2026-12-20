@@ -130,7 +130,7 @@ de l'instrument._
   (ou « Synthétiseur » / « SoundFont ») ; suffisant pour une écoute rapide.
   Pour un réglage fin (instruments par voix, mixage), reprenez le fichier
   MIDI dans un autre logiciel (DAW).
-- **« Dossier d'export »** — ouvre le dossier contenant les fichiers produits.
+- **« Exporter »** — ouvre le dossier contenant les fichiers produits.
 
 ### 8. Récupérer les fichiers
 
