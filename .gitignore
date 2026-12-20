@@ -1,15 +1,12 @@
 # Outils volumineux installés séparément (FluidSynth + banques de sons)
 tools/
 
-# Dossiers de travail locaux et artefacts de diagnostic
-tests/debug/
+# Le dépôt ne contient que ce qui est utile à l'application :
+# tests, benchmark, médias vidéo et dossiers de travail restent locaux
+tests/
+video/
 base_connaissance/
 scans/
-
-# Benchmark local (partitions PDF lourdes, logs) et médias vidéo
-# (modèles ONNX ~150 Mo) : trop volumineux pour le dépôt
-tests/benchmark/
-video/
 
 # Captures brutes (les copies nommées pour la doc sont dans docs/screenshots/)
 image/
@@ -40,11 +37,3 @@ __pycache__/
 *.mxl
 *.omr
 *_debug.png
-
-# Scripts de diagnostic et rapports locaux (dépendent de scans personnels)
-tests/diag_*.py
-tests/deskew_diag.py
-tests/repro_audiveris.py
-tests/harness.py
-tests/report_latest.json
-tests/assistant_goodking_transcription.md
