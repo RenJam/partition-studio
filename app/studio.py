@@ -1174,6 +1174,15 @@ class StudioApp(tk.Tk):
                                 "SourceDir", "Audiveris")
             if os.path.isdir(cand):
                 home = cand
+            else:
+                # Version gelée (exe PyInstaller) : Audiveris livré à côté
+                # du code, dans _internal/Audiveris (ou à côté de l'exe).
+                for cand in (os.path.join(root, "Audiveris"),
+                             os.path.join(os.path.dirname(
+                                 os.path.abspath(sys.executable)), "Audiveris")):
+                    if os.path.isdir(cand):
+                        home = cand
+                        break
         merged = Score()
         offset = 0.0
         for pno in pages:

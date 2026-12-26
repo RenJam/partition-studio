@@ -30,6 +30,13 @@ __pycache__/
 *.bak
 *.bak-*
 
+# Artefacts de build Windows (PyInstaller + Inno Setup)
+build/
+dist/
+installer/*.exe
+installer_test/
+*.spec
+
 # Fichiers générés par l'application
 *.wav
 *.mid
