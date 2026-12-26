@@ -46,3 +46,7 @@ installer/*.iss
 *.mxl
 *.omr
 *_debug.png
+# Fichiers de build Windows gardés en local (procédure : BUILD_WINDOWS.md)
+BUILD_WINDOWS.md
+build_entry.py
+make_icon.py
