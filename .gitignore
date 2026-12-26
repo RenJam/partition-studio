@@ -33,9 +33,11 @@ __pycache__/
 # Artefacts de build Windows (PyInstaller + Inno Setup)
 build/
 dist/
-installer/*.exe
 installer_test/
 *.spec
+# L'installeur est versionné via Git LFS (voir .gitattributes) ;
+# le script .iss reste local (voir BUILD_WINDOWS.md).
+installer/*.iss
 
 # Fichiers générés par l'application
 *.wav
